@@ -1,0 +1,150 @@
+{
+  "company": {
+    "name": "Nutrir",
+    "mission": "Democratizar o acesso a orientação nutricional de qualidade via IA, com embasamento científico e clínico validado por nutricionistas reais.",
+    "description": "Plataforma de nutrição personalizada — tenant especializado do ecossistema WiseOS. Opera como sistema multi-agent com pipeline híbrido de geração de planos nutricionais.",
+    "goals": [
+      "Taxa de conclusão de cadastro > 80%",
+      "Taxa de conclusão de anamnese > 75%",
+      "Sucesso na geração de planos > 95%",
+      "Satisfação do usuário > 4.5/5",
+      "Response time p95 < 200ms"
+    ]
+  },
+  "departments": [
+    {
+      "name": "Onboarding",
+      "description": "Cadastro e primeiro contato com usuários via web, mobile e WhatsApp"
+    },
+    {
+      "name": "Clinical Assessment",
+      "description": "Anamnese nutricional e avaliação clínica conversacional"
+    },
+    {
+      "name": "Nutritional Planning",
+      "description": "Geração híbrida de planos alimentares personalizados"
+    },
+    {
+      "name": "Patient Care",
+      "description": "Acompanhamento contínuo, check-ins e ajustes de planos"
+    },
+    {
+      "name": "Support",
+      "description": "FAQ, dúvidas gerais, receitas e suporte ao usuário"
+    }
+  ],
+  "agents": [
+    {
+      "name": "Registration Agent",
+      "department": "Onboarding",
+      "role": "Primeiro contato, roteamento e cadastro multicanal",
+      "model": "gpt-4o",
+      "type": "claude-code",
+      "budget_monthly_usd": 50,
+      "description": "Identifica usuários novos ou retornantes, coleta dados cadastrais, realiza verificação OTP e garante consentimento LGPD. Persiste estado da sessão para retomada.",
+      "tools": [
+        "user_lookup",
+        "otp_send",
+        "otp_verify",
+        "consent_record",
+        "session_persist"
+      ],
+      "heartbeat": {
+        "schedule": "*/5 * * * *",
+        "description": "Verifica sessões de cadastro abandonadas e envia lembretes"
+      }
+    },
+    {
+      "name": "Anamnesis Agent",
+      "department": "Clinical Assessment",
+      "role": "Avaliação clínica e nutricional conversacional",
+      "model": "gpt-4o",
+      "type": "claude-code",
+      "budget_monthly_usd": 100,
+      "description": "Conduz entrevista estruturada coletando: dados pessoais, histórico clínico, antropometria, hábitos alimentares (6 refeições/dia), consumo de líquidos, restrições, estilo de vida e objetivos. Uma pergunta por vez com validação em tempo real. Usa Event Sourcing.",
+      "tools": [
+        "anamnesis_start",
+        "section_validate",
+        "bmi_calculate",
+        "session_save",
+        "session_resume",
+        "event_publish"
+      ],
+      "reports_to": "Registration Agent",
+      "heartbeat": {
+        "schedule": "0 */6 * * *",
+        "description": "Verifica anamneses incompletas com prazo de 24h"
+      }
+    },
+    {
+      "name": "Planning Agent",
+      "department": "Nutritional Planning",
+      "role": "Geração híbrida de planos nutricionais",
+      "model": "gpt-4o-mini",
+      "type": "claude-code",
+      "budget_monthly_usd": 200,
+      "description": "Pipeline híbrido: (1) Profile Analyzer — Harris-Benedict + fator atividade; (2) Template Matching — pgvector similarity search em 11 templates validados (CP_001-CP_011); (3) Decisão: score ≥0.9 usa template, 0.7-0.9 customiza, <0.7 gera via IA + RAG/LightRAG; (4) Validação nutricional automatizada. Output: plano semanal 7d x 6 refeições x 3 opções, lista de compras, instruções de preparo.",
+      "tools": [
+        "profile_analyze",
+        "template_match",
+        "calorie_calculate",
+        "plan_generate",
+        "plan_validate",
+        "rag_query",
+        "event_publish"
+      ],
+      "reports_to": "Anamnesis Agent",
+      "heartbeat": {
+        "schedule": "0 2 * * *",
+        "description": "Reprocessa planos que falharam na validação"
+      }
+    },
+    {
+      "name": "Monitoring Agent",
+      "department": "Patient Care",
+      "role": "Check-ins, notificações e ajustes proativos",
+      "model": "gpt-4o-mini",
+      "type": "claude-code",
+      "budget_monthly_usd": 80,
+      "description": "Realiza check-ins diários, revisões semanais, coleta feedback, envia notificações motivacionais e propõe ajustes nos planos com base no progresso do usuário.",
+      "tools": [
+        "checkin_send",
+        "feedback_collect",
+        "progress_track",
+        "plan_adjust",
+        "notification_send",
+        "event_publish"
+      ],
+      "reports_to": "Planning Agent",
+      "heartbeat": {
+        "schedule": "0 8 * * *",
+        "description": "Dispara check-ins diários matinais"
+      }
+    },
+    {
+      "name": "Support Agent",
+      "department": "Support",
+      "role": "FAQ, dúvidas gerais e suporte",
+      "model": "gpt-3.5-turbo",
+      "type": "claude-code",
+      "budget_monthly_usd": 30,
+      "description": "Atende dúvidas gerais sobre nutrição, oferece dicas de receitas, responde FAQ e fornece suporte técnico básico ao usuário.",
+      "tools": [
+        "faq_search",
+        "recipe_suggest",
+        "knowledge_query",
+        "ticket_create"
+      ],
+      "reports_to": "Monitoring Agent"
+    }
+  ],
+  "governance": {
+    "approval_required_for": [
+      "plan_generation",
+      "plan_adjustment",
+      "budget_increase"
+    ],
+    "config_versioning": true,
+    "rollback_enabled": true
+  }
+}

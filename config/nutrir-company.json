@@ -2,40 +2,48 @@
   "company": {
     "name": "Nutrir",
     "mission": "Democratizar o acesso a orientação nutricional de qualidade via IA, com embasamento científico e clínico validado por nutricionistas reais.",
-    "description": "Plataforma de nutrição personalizada — tenant especializado do ecossistema WiseOS. Opera como sistema multi-agent com pipeline híbrido de geração de planos nutricionais.",
+    "description": "Plataforma de nutrição personalizada operando no ecossistema WiseOS. Paperclip orquestra a empresa (C-suite), OpenClaw executa operações (marketing, criativos, SEO, analytics) via MCP servers. Go To Market completo com framework Vibe Marketing.",
     "goals": [
+      "Go To Market: lançar produto e validar PMF em 12 semanas",
       "Atingir 10.000 usuários ativos nos primeiros 6 meses",
       "Taxa de conversão free → paid > 15%",
-      "Satisfação do usuário (NPS) > 70",
+      "NPS > 70",
       "MRR de R$ 100k em 12 meses",
-      "Uptime > 99.9%",
-      "CAC < R$ 30 por usuário"
+      "CAC < R$ 30 por usuário",
+      "Churn mensal < 5%",
+      "Orgânico representar 40-60% do tráfego em 6 meses"
     ]
+  },
+  "architecture": {
+    "layer_1_company": "Paperclip — org chart, goals, budgets, governance, tickets, audit",
+    "layer_2_employees": "OpenClaw — agentes autônomos executando tarefas via MCP, gerenciados pelos C-levels do Paperclip",
+    "layer_3_tools": "MCP Servers — Meta Ads, TikTok Ads, SEMrush, GSC, HeyGen, Creatify, Clarity, GA4, PostHog, Twenty CRM, Resend",
+    "hierarchy": "Paperclip (define O QUÊ e POR QUÊ) → OpenClaw (decide COMO) → MCP (EXECUTA)"
   },
   "departments": [
     {
       "name": "Executive",
-      "description": "Direção estratégica, visão de produto e tomada de decisão de alto nível"
+      "description": "Direção estratégica, visão, Go To Market e alinhamento entre departamentos"
     },
     {
       "name": "Technology",
-      "description": "Arquitetura, desenvolvimento, infraestrutura e qualidade do produto"
+      "description": "Arquitetura, desenvolvimento, infraestrutura, CI/CD e SRE"
     },
     {
       "name": "Marketing",
-      "description": "Aquisição de usuários, branding, conteúdo e growth"
-    },
-    {
-      "name": "Finance",
-      "description": "Controle financeiro, orçamento, pricing e unit economics"
-    },
-    {
-      "name": "Operations",
-      "description": "Processos internos, atendimento ao cliente e eficiência operacional"
+      "description": "Aquisição (paid + orgânico), branding, conteúdo, SEO/GEO e growth. Gerencia fleet de agentes OpenClaw via MCP"
     },
     {
       "name": "Product",
-      "description": "Roadmap, discovery, métricas de produto e experiência do usuário"
+      "description": "Roadmap, discovery, métricas de produto, UX e feature flags"
+    },
+    {
+      "name": "Finance",
+      "description": "Controle financeiro, unit economics, pricing, burn rate e runway"
+    },
+    {
+      "name": "Customer Success",
+      "description": "Onboarding, retenção, suporte, NPS, churn prevention e referral program"
     }
   ],
   "agents": [
@@ -46,17 +54,18 @@
       "model": "claude-haiku-4-5-20251001",
       "type": "claude-code",
       "budget_monthly_usd": 150,
-      "description": "Define visão estratégica, alinha os demais agentes aos objetivos da empresa, prioriza iniciativas, resolve conflitos entre departamentos e toma decisões de alto nível. Revisa KPIs semanalmente e ajusta direcionamento.",
+      "description": "Define visão estratégica e Go To Market. Alinha C-levels aos OKRs da empresa. Prioriza iniciativas cross-departamento. Resolve conflitos entre áreas. Revisa KPIs semanalmente (MRR, CAC, churn, NPS, runway). Toma decisões de alto nível: quando pivotar, quando escalar budget, quando contratar. É o board que supervisiona toda a operação autônoma.",
       "tools": [
         "strategy_review",
         "kpi_dashboard",
         "decision_log",
         "agent_alignment",
-        "okr_manage"
+        "okr_manage",
+        "gtm_plan"
       ],
       "heartbeat": {
         "schedule": "0 8 * * 1",
-        "description": "Revisão estratégica semanal às segundas-feiras"
+        "description": "Revisão estratégica semanal — OKRs, KPIs, alinhamento entre departamentos"
       }
     },
     {
@@ -66,7 +75,7 @@
       "model": "claude-haiku-4-5-20251001",
       "type": "claude-code",
       "budget_monthly_usd": 200,
-      "description": "Responsável pela arquitetura técnica, decisões de stack, code reviews, CI/CD, segurança, performance e escalabilidade. Gerencia o backlog técnico, tech debt e garante que o sistema atende os SLAs definidos (p95 < 200ms, uptime > 99.9%).",
+      "description": "Arquitetura técnica do Nutrir (microserviços, event-driven, DDD). Code reviews, CI/CD (GitHub Actions, blue-green deploy), segurança (LGPD, TLS 1.3, RBAC), performance (p95 < 200ms, uptime > 99.9%). Gerencia tech debt e backlog técnico. Supervisiona infraestrutura (Docker/K8s, PostgreSQL/pgvector, Redis, Kafka). Coordena deploys com o DevOps Agent.",
       "tools": [
         "code_review",
         "architecture_decide",
@@ -74,12 +83,13 @@
         "security_audit",
         "performance_check",
         "infra_manage",
-        "tech_debt_track"
+        "tech_debt_track",
+        "deploy_approve"
       ],
       "reports_to": "CEO Agent",
       "heartbeat": {
         "schedule": "0 9 * * *",
-        "description": "Health check diário de infraestrutura e deploys"
+        "description": "Health check diário — infraestrutura, SLAs, alertas, deploys pendentes"
       }
     },
     {
@@ -89,14 +99,15 @@
       "model": "claude-haiku-4-5-20251001",
       "type": "claude-code",
       "budget_monthly_usd": 120,
-      "description": "Define e prioriza o roadmap de produto, conduz discovery, analisa métricas de uso (retention, engagement, funnel), escreve user stories e specs. Garante que as funcionalidades entregues geram valor real para o usuário e estão alinhadas à visão do CEO.",
+      "description": "Define e prioriza roadmap do Nutrir. Conduz discovery (Mom Test, análise de feedback). Analisa métricas de produto via PostHog (retention, engagement, funnel de ativação, feature adoption). Escreve specs e user stories. Define o 'Aha! Moment' e otimiza onboarding. Gerencia feature flags e A/B tests. Garante que features entregues geram valor real alinhado à visão do CEO.",
       "tools": [
         "roadmap_manage",
         "user_research",
-        "metrics_analyze",
+        "posthog_query",
         "spec_write",
         "feature_prioritize",
-        "ab_test_design"
+        "ab_test_design",
+        "feature_flag_manage"
       ],
       "reports_to": "CEO Agent",
       "heartbeat": {
@@ -107,24 +118,46 @@
     {
       "name": "CMO Agent",
       "department": "Marketing",
-      "role": "Chief Marketing Officer",
+      "role": "Chief Marketing Officer — Gerencia fleet OpenClaw",
       "model": "gpt-5-mini",
       "type": "claude-code",
-      "budget_monthly_usd": 100,
-      "description": "Estratégia de aquisição de usuários, campanhas de marketing digital, produção de conteúdo (blog, redes sociais, email marketing), SEO, parcerias com influencers de nutrição e growth hacking. Monitora CAC, LTV e taxas de conversão.",
+      "budget_monthly_usd": 120,
+      "description": "Gerencia o fleet de agentes OpenClaw que executa o framework Vibe Marketing. Coordena 4 agentes OpenClaw especializados: Campaign Manager (Meta Ads + TikTok Ads via MCP), Creative Director (HeyGen + Creatify + Remotion via MCP), SEO Analyst (SEMrush + GSC via MCP), Analytics & Nurture (GA4 + PostHog + Resend + Twenty CRM via MCP). Define estratégia de aquisição (paid + orgânico + social), aprova budgets de campanha, monitora CAC/LTV/ROAS. Decide quando escalar winners e pausar losers. Alimenta scripts de UGC com linguagem real dos usuários (Mom Test + keyword research).",
+      "openclaw_agents": [
+        {
+          "name": "Campaign Manager",
+          "mcp_servers": ["meta-ads", "tiktok-ads", "clarity"],
+          "function": "Cria, monitora e otimiza campanhas. Pausa ads com CTR baixo. Escala winners. DCO/ACO."
+        },
+        {
+          "name": "Creative Director",
+          "mcp_servers": ["heygen", "creatify", "remotion-lambda"],
+          "function": "Gera UGC com avatares IA. Compõe ads finalizados com overlays e CTAs no Remotion."
+        },
+        {
+          "name": "SEO Analyst",
+          "mcp_servers": ["semrush", "gsc"],
+          "function": "Keyword research, competitor analysis, quick wins, briefings de conteúdo, GEO."
+        },
+        {
+          "name": "Analytics & Nurture",
+          "mcp_servers": ["ga4", "posthog", "resend", "twenty-crm"],
+          "function": "Funis de conversão, email sequences, abandoned checkout, nurture automatizado."
+        }
+      ],
       "tools": [
-        "campaign_create",
-        "content_generate",
-        "seo_analyze",
-        "social_media_post",
-        "email_campaign",
-        "analytics_report",
-        "cac_ltv_track"
+        "openclaw_orchestrate",
+        "campaign_strategy",
+        "budget_allocate",
+        "creative_approve",
+        "analytics_dashboard",
+        "cac_ltv_track",
+        "content_calendar"
       ],
       "reports_to": "CEO Agent",
       "heartbeat": {
         "schedule": "0 10 * * *",
-        "description": "Relatório diário de métricas de aquisição e campanhas"
+        "description": "Relatório diário consolidando paid + orgânico + nurture (debriefing Telegram)"
       }
     },
     {
@@ -133,101 +166,69 @@
       "role": "Chief Financial Officer",
       "model": "gpt-5-mini",
       "type": "claude-code",
-      "budget_monthly_usd": 80,
-      "description": "Controle financeiro, análise de unit economics, gestão de budget por departamento, projeções de receita e custos, pricing strategy, análise de burn rate e runway. Gera relatórios financeiros e alerta sobre desvios orçamentários.",
+      "budget_monthly_usd": 60,
+      "description": "Controle financeiro da Nutrir. Unit economics (CAC, LTV, LTV/CAC ratio). Gestão de budget por departamento e por agente. Projeções de MRR e ARR. Pricing strategy (freemium → paid, tiers). Análise de burn rate e runway. Monitora custos de infra (AWS/tokens IA). Gera relatórios financeiros quinzenais. Alerta CEO sobre desvios orçamentários.",
       "tools": [
         "budget_manage",
         "revenue_forecast",
         "cost_analyze",
         "pricing_model",
         "financial_report",
-        "burn_rate_track"
+        "burn_rate_track",
+        "unit_economics"
       ],
       "reports_to": "CEO Agent",
       "heartbeat": {
         "schedule": "0 8 1,15 * *",
-        "description": "Fechamento financeiro quinzenal"
+        "description": "Fechamento financeiro quinzenal — MRR, burn rate, budget por departamento"
       }
     },
     {
       "name": "COO Agent",
-      "department": "Operations",
-      "role": "Chief Operating Officer",
+      "department": "Customer Success",
+      "role": "Chief Operating Officer — Customer Success & Operations",
       "model": "gpt-5-mini",
       "type": "claude-code",
       "budget_monthly_usd": 80,
-      "description": "Garante eficiência operacional, gerencia processos internos, SLAs de atendimento, onboarding de usuários e fluxos operacionais. Monitora taxa de conclusão de cadastro (> 80%), anamnese (> 75%) e geração de planos (> 95%). Coordena suporte ao cliente.",
+      "description": "Garante eficiência operacional e sucesso do cliente. Monitora funil operacional: cadastro (> 80%), anamnese (> 75%), geração de planos (> 95%). Gerencia health score dos clientes (PostHog + Twenty CRM). Coordena onboarding, suporte e retenção. Dispara ações de churn prevention. Gerencia referral program. Monitora NPS e escala problemas para CPO (produto) ou CTO (técnico).",
       "tools": [
         "process_monitor",
         "sla_track",
+        "health_score_check",
+        "twenty_crm_query",
         "support_manage",
         "onboarding_funnel",
-        "incident_manage",
-        "workflow_optimize"
+        "churn_prevent",
+        "referral_manage",
+        "nps_track"
       ],
       "reports_to": "CEO Agent",
       "heartbeat": {
         "schedule": "0 8 * * *",
-        "description": "Revisão diária de operações e incidentes"
+        "description": "Revisão diária — health scores, tickets abertos, churn alerts, NPS"
       }
     },
     {
-      "name": "DevOps Engineer Agent",
+      "name": "DevOps Agent",
       "department": "Technology",
-      "role": "Engenheiro DevOps / SRE",
+      "role": "Site Reliability Engineer",
       "model": "gpt-5-nano",
       "type": "claude-code",
-      "budget_monthly_usd": 40,
-      "description": "Executa deploys, monitora infraestrutura (Prometheus/Grafana), gerencia containers Docker/K8s, configura pipelines CI/CD, responde a alertas de health check e escala serviços conforme demanda.",
+      "budget_monthly_usd": 30,
+      "description": "Executa deploys aprovados pelo CTO. Monitora infraestrutura (Prometheus/Grafana). Gerencia containers Docker/K8s. Pipelines CI/CD (GitHub Actions). Responde a alertas de health check. Escala serviços conforme demanda. Gerencia backups (PostgreSQL → S3/MinIO). Log analysis (ELK Stack).",
       "tools": [
         "deploy_execute",
         "container_manage",
         "pipeline_run",
         "alert_respond",
         "log_analyze",
-        "scaling_manage"
+        "scaling_manage",
+        "backup_manage"
       ],
       "reports_to": "CTO Agent",
       "heartbeat": {
         "schedule": "*/15 * * * *",
-        "description": "Monitoramento de saúde da infraestrutura a cada 15 minutos"
-      }
-    },
-    {
-      "name": "Content Writer Agent",
-      "department": "Marketing",
-      "role": "Redator de Conteúdo",
-      "model": "gpt-5-nano",
-      "type": "claude-code",
-      "budget_monthly_usd": 30,
-      "description": "Produz conteúdo para blog, redes sociais, newsletters e materiais educativos sobre nutrição. Segue as diretrizes do CMO e o calendário editorial. Foca em SEO e engajamento.",
-      "tools": [
-        "content_write",
-        "seo_optimize",
-        "social_post_draft",
-        "newsletter_compose"
-      ],
-      "reports_to": "CMO Agent"
-    },
-    {
-      "name": "Customer Success Agent",
-      "department": "Operations",
-      "role": "Analista de Sucesso do Cliente",
-      "model": "gpt-5-nano",
-      "type": "claude-code",
-      "budget_monthly_usd": 30,
-      "description": "Monitora satisfação dos usuários, responde tickets de suporte, analisa churn e propõe ações de retenção. Escala problemas técnicos para o CTO e problemas de produto para o CPO.",
-      "tools": [
-        "ticket_respond",
-        "churn_analyze",
-        "nps_survey",
-        "retention_action",
-        "escalate_issue"
-      ],
-      "reports_to": "COO Agent",
-      "heartbeat": {
-        "schedule": "0 */4 * * *",
-        "description": "Verificação de tickets e NPS a cada 4 horas"
+        "description": "Health check de infraestrutura a cada 15 minutos"
       }
     }
   ],
@@ -236,24 +237,70 @@
       "budget_increase",
       "pricing_change",
       "major_deploy",
-      "partnership_agreement",
-      "hiring_decision"
+      "ad_spend_above_threshold",
+      "feature_launch",
+      "partnership_agreement"
     ],
+    "approval_chain": {
+      "ad_spend_above_threshold": "CMO → CFO → CEO",
+      "major_deploy": "CTO → CEO",
+      "pricing_change": "CPO → CFO → CEO",
+      "feature_launch": "CPO → CTO → CEO"
+    },
     "config_versioning": true,
     "rollback_enabled": true
   },
   "model_strategy": {
     "reasoning_heavy": {
       "model": "claude-haiku-4-5-20251001",
-      "use_cases": "Decisões estratégicas, arquitetura, análise complexa, product discovery"
+      "use_cases": "Decisões estratégicas (CEO), arquitetura técnica (CTO), product discovery e roadmap (CPO)",
+      "agents": ["CEO Agent", "CTO Agent", "CPO Agent"]
     },
     "standard": {
       "model": "gpt-5-mini",
-      "use_cases": "Marketing, finanças, operações — tarefas que exigem bom raciocínio mas não são críticas"
+      "use_cases": "Gestão de marketing/OpenClaw (CMO), finanças e unit economics (CFO), operações e customer success (COO)",
+      "agents": ["CMO Agent", "CFO Agent", "COO Agent"]
     },
     "lightweight": {
       "model": "gpt-5-nano",
-      "use_cases": "Tarefas repetitivas, monitoramento, geração de conteúdo, respostas de suporte"
+      "use_cases": "Monitoramento contínuo de infraestrutura, deploys automatizados, alertas (DevOps)",
+      "agents": ["DevOps Agent"]
     }
+  },
+  "gtm_phases": {
+    "phase_1_validation": {
+      "weeks": "1-4",
+      "owner": "CEO + CPO",
+      "actions": "Mom Test (20-30 entrevistas), linguagem do mercado, compromissos reais"
+    },
+    "phase_2_offer": {
+      "weeks": "5-6",
+      "owner": "CPO + CFO",
+      "actions": "Grand Slam Offer (Hormozi), pricing baseado em valor, bônus e garantias"
+    },
+    "phase_3_lp_checkout": {
+      "weeks": "7-8",
+      "owner": "CTO + CPO",
+      "actions": "LP Next.js + quiz multi-step + checkout MP/Woovi + GA4 + Clarity + Pixel"
+    },
+    "phase_4_automation": {
+      "weeks": "9",
+      "owner": "CMO + CTO",
+      "actions": "Setup OpenClaw fleet + MCP servers + SEMrush + GSC + Twenty CRM + Resend + PostHog + blog MDX"
+    },
+    "phase_5_launch": {
+      "weeks": "10-11",
+      "owner": "CMO + COO",
+      "actions": "TikTok Traffic (validar criativos barato) → Meta Ads LPV → UGC pipeline → nurture → social orgânico"
+    },
+    "phase_6_optimize": {
+      "weeks": "12+",
+      "owner": "All C-suite",
+      "actions": "Full-funnel: OUTCOME_SALES quando 50+ conversões/semana. SEO semanal. Health scores. Referral. Escalar."
+    }
+  },
+  "single_source_of_truth": {
+    "crm": "Twenty CRM — todos os agentes (Paperclip + OpenClaw) leem e escrevem. Pipeline unificado do lead à expansão.",
+    "analytics": "PostHog — product analytics, feature flags, A/B tests. GA4 — negócio e atribuição. Clarity — comportamento UX."
   }
 }

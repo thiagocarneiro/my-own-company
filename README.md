@@ -34,8 +34,8 @@ O script instala automaticamente:
 Edite o `.env` criado em `~/paperclip/.env`:
 
 ```bash
-ANTHROPIC_API_KEY=sk-ant-...   # Para agentes Claude
-OPENAI_API_KEY=sk-...          # Para agentes GPT (Planning, Monitoring, Support)
+ANTHROPIC_API_KEY=sk-ant-...   # Para agentes Claude (CEO, CTO, CPO)
+OPENAI_API_KEY=sk-...          # Para agentes GPT (CMO, CFO, COO, DevOps, Content, CS)
 ```
 
 ### 4. Iniciar o Paperclip
@@ -51,20 +51,37 @@ Acesse o dashboard em: **http://localhost:3100**
 
 No dashboard do Paperclip, crie a empresa "Nutrir" usando a configuração de referência em `config/nutrir-company.json`. Esta configuração define:
 
-- **5 agentes especializados** com orçamentos e heartbeats
-- **5 departamentos** mapeados aos bounded contexts do DDD
-- **Hierarquia de reporte** entre agentes
+- **9 agentes de gestão empresarial** (C-suite + operacionais)
+- **6 departamentos** corporativos
+- **Hierarquia de reporte** com CEO no topo
 - **Regras de governança** com aprovações obrigatórias
+- **Estratégia de modelos** otimizada por custo/capacidade
 
-## Arquitetura dos Agentes
+## Agentes de Gestão Empresarial
 
-| Agente | Modelo | Departamento | Função |
-|--------|--------|-------------|--------|
-| Registration Agent | GPT-4o | Onboarding | Cadastro multicanal + verificação OTP |
-| Anamnesis Agent | GPT-4o | Clinical Assessment | Entrevista nutricional com Event Sourcing |
-| Planning Agent | GPT-4o-mini | Nutritional Planning | Pipeline híbrido de geração de planos |
-| Monitoring Agent | GPT-4o-mini | Patient Care | Check-ins diários + ajustes proativos |
-| Support Agent | GPT-3.5-turbo | Support | FAQ, receitas e suporte geral |
+### C-Suite (reasoning — claude-haiku-4-5-20251001)
+
+| Agente | Departamento | Função |
+|--------|-------------|--------|
+| CEO Agent | Executive | Visão estratégica, OKRs, alinhamento entre departamentos |
+| CTO Agent | Technology | Arquitetura, code reviews, CI/CD, segurança, SLAs |
+| CPO Agent | Product | Roadmap, discovery, métricas de produto, user stories |
+
+### Gestores (standard — gpt-5-mini)
+
+| Agente | Departamento | Função |
+|--------|-------------|--------|
+| CMO Agent | Marketing | Aquisição, campanhas, SEO, growth hacking |
+| CFO Agent | Finance | Budget, unit economics, pricing, projeções |
+| COO Agent | Operations | Processos, SLAs de atendimento, eficiência operacional |
+
+### Operacionais (lightweight — gpt-5-nano)
+
+| Agente | Departamento | Função |
+|--------|-------------|--------|
+| DevOps Engineer Agent | Technology | Deploys, monitoramento, containers, CI/CD |
+| Content Writer Agent | Marketing | Blog, redes sociais, newsletters, SEO |
+| Customer Success Agent | Operations | Suporte, NPS, churn, retenção |
 
 ## Serviços de Infraestrutura
 

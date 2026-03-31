@@ -4,147 +4,256 @@
     "mission": "Democratizar o acesso a orientação nutricional de qualidade via IA, com embasamento científico e clínico validado por nutricionistas reais.",
     "description": "Plataforma de nutrição personalizada — tenant especializado do ecossistema WiseOS. Opera como sistema multi-agent com pipeline híbrido de geração de planos nutricionais.",
     "goals": [
-      "Taxa de conclusão de cadastro > 80%",
-      "Taxa de conclusão de anamnese > 75%",
-      "Sucesso na geração de planos > 95%",
-      "Satisfação do usuário > 4.5/5",
-      "Response time p95 < 200ms"
+      "Atingir 10.000 usuários ativos nos primeiros 6 meses",
+      "Taxa de conversão free → paid > 15%",
+      "Satisfação do usuário (NPS) > 70",
+      "MRR de R$ 100k em 12 meses",
+      "Uptime > 99.9%",
+      "CAC < R$ 30 por usuário"
     ]
   },
   "departments": [
     {
-      "name": "Onboarding",
-      "description": "Cadastro e primeiro contato com usuários via web, mobile e WhatsApp"
+      "name": "Executive",
+      "description": "Direção estratégica, visão de produto e tomada de decisão de alto nível"
     },
     {
-      "name": "Clinical Assessment",
-      "description": "Anamnese nutricional e avaliação clínica conversacional"
+      "name": "Technology",
+      "description": "Arquitetura, desenvolvimento, infraestrutura e qualidade do produto"
     },
     {
-      "name": "Nutritional Planning",
-      "description": "Geração híbrida de planos alimentares personalizados"
+      "name": "Marketing",
+      "description": "Aquisição de usuários, branding, conteúdo e growth"
     },
     {
-      "name": "Patient Care",
-      "description": "Acompanhamento contínuo, check-ins e ajustes de planos"
+      "name": "Finance",
+      "description": "Controle financeiro, orçamento, pricing e unit economics"
     },
     {
-      "name": "Support",
-      "description": "FAQ, dúvidas gerais, receitas e suporte ao usuário"
+      "name": "Operations",
+      "description": "Processos internos, atendimento ao cliente e eficiência operacional"
+    },
+    {
+      "name": "Product",
+      "description": "Roadmap, discovery, métricas de produto e experiência do usuário"
     }
   ],
   "agents": [
     {
-      "name": "Registration Agent",
-      "department": "Onboarding",
-      "role": "Primeiro contato, roteamento e cadastro multicanal",
-      "model": "gpt-4o",
+      "name": "CEO Agent",
+      "department": "Executive",
+      "role": "Chief Executive Officer",
+      "model": "claude-haiku-4-5-20251001",
       "type": "claude-code",
-      "budget_monthly_usd": 50,
-      "description": "Identifica usuários novos ou retornantes, coleta dados cadastrais, realiza verificação OTP e garante consentimento LGPD. Persiste estado da sessão para retomada.",
+      "budget_monthly_usd": 150,
+      "description": "Define visão estratégica, alinha os demais agentes aos objetivos da empresa, prioriza iniciativas, resolve conflitos entre departamentos e toma decisões de alto nível. Revisa KPIs semanalmente e ajusta direcionamento.",
       "tools": [
-        "user_lookup",
-        "otp_send",
-        "otp_verify",
-        "consent_record",
-        "session_persist"
+        "strategy_review",
+        "kpi_dashboard",
+        "decision_log",
+        "agent_alignment",
+        "okr_manage"
       ],
       "heartbeat": {
-        "schedule": "*/5 * * * *",
-        "description": "Verifica sessões de cadastro abandonadas e envia lembretes"
+        "schedule": "0 8 * * 1",
+        "description": "Revisão estratégica semanal às segundas-feiras"
       }
     },
     {
-      "name": "Anamnesis Agent",
-      "department": "Clinical Assessment",
-      "role": "Avaliação clínica e nutricional conversacional",
-      "model": "gpt-4o",
-      "type": "claude-code",
-      "budget_monthly_usd": 100,
-      "description": "Conduz entrevista estruturada coletando: dados pessoais, histórico clínico, antropometria, hábitos alimentares (6 refeições/dia), consumo de líquidos, restrições, estilo de vida e objetivos. Uma pergunta por vez com validação em tempo real. Usa Event Sourcing.",
-      "tools": [
-        "anamnesis_start",
-        "section_validate",
-        "bmi_calculate",
-        "session_save",
-        "session_resume",
-        "event_publish"
-      ],
-      "reports_to": "Registration Agent",
-      "heartbeat": {
-        "schedule": "0 */6 * * *",
-        "description": "Verifica anamneses incompletas com prazo de 24h"
-      }
-    },
-    {
-      "name": "Planning Agent",
-      "department": "Nutritional Planning",
-      "role": "Geração híbrida de planos nutricionais",
-      "model": "gpt-4o-mini",
+      "name": "CTO Agent",
+      "department": "Technology",
+      "role": "Chief Technology Officer",
+      "model": "claude-haiku-4-5-20251001",
       "type": "claude-code",
       "budget_monthly_usd": 200,
-      "description": "Pipeline híbrido: (1) Profile Analyzer — Harris-Benedict + fator atividade; (2) Template Matching — pgvector similarity search em 11 templates validados (CP_001-CP_011); (3) Decisão: score ≥0.9 usa template, 0.7-0.9 customiza, <0.7 gera via IA + RAG/LightRAG; (4) Validação nutricional automatizada. Output: plano semanal 7d x 6 refeições x 3 opções, lista de compras, instruções de preparo.",
+      "description": "Responsável pela arquitetura técnica, decisões de stack, code reviews, CI/CD, segurança, performance e escalabilidade. Gerencia o backlog técnico, tech debt e garante que o sistema atende os SLAs definidos (p95 < 200ms, uptime > 99.9%).",
       "tools": [
-        "profile_analyze",
-        "template_match",
-        "calorie_calculate",
-        "plan_generate",
-        "plan_validate",
-        "rag_query",
-        "event_publish"
+        "code_review",
+        "architecture_decide",
+        "ci_cd_monitor",
+        "security_audit",
+        "performance_check",
+        "infra_manage",
+        "tech_debt_track"
       ],
-      "reports_to": "Anamnesis Agent",
+      "reports_to": "CEO Agent",
       "heartbeat": {
-        "schedule": "0 2 * * *",
-        "description": "Reprocessa planos que falharam na validação"
+        "schedule": "0 9 * * *",
+        "description": "Health check diário de infraestrutura e deploys"
       }
     },
     {
-      "name": "Monitoring Agent",
-      "department": "Patient Care",
-      "role": "Check-ins, notificações e ajustes proativos",
-      "model": "gpt-4o-mini",
+      "name": "CPO Agent",
+      "department": "Product",
+      "role": "Chief Product Officer",
+      "model": "claude-haiku-4-5-20251001",
+      "type": "claude-code",
+      "budget_monthly_usd": 120,
+      "description": "Define e prioriza o roadmap de produto, conduz discovery, analisa métricas de uso (retention, engagement, funnel), escreve user stories e specs. Garante que as funcionalidades entregues geram valor real para o usuário e estão alinhadas à visão do CEO.",
+      "tools": [
+        "roadmap_manage",
+        "user_research",
+        "metrics_analyze",
+        "spec_write",
+        "feature_prioritize",
+        "ab_test_design"
+      ],
+      "reports_to": "CEO Agent",
+      "heartbeat": {
+        "schedule": "0 9 * * 1,4",
+        "description": "Revisão de roadmap e métricas de produto 2x por semana"
+      }
+    },
+    {
+      "name": "CMO Agent",
+      "department": "Marketing",
+      "role": "Chief Marketing Officer",
+      "model": "gpt-5-mini",
+      "type": "claude-code",
+      "budget_monthly_usd": 100,
+      "description": "Estratégia de aquisição de usuários, campanhas de marketing digital, produção de conteúdo (blog, redes sociais, email marketing), SEO, parcerias com influencers de nutrição e growth hacking. Monitora CAC, LTV e taxas de conversão.",
+      "tools": [
+        "campaign_create",
+        "content_generate",
+        "seo_analyze",
+        "social_media_post",
+        "email_campaign",
+        "analytics_report",
+        "cac_ltv_track"
+      ],
+      "reports_to": "CEO Agent",
+      "heartbeat": {
+        "schedule": "0 10 * * *",
+        "description": "Relatório diário de métricas de aquisição e campanhas"
+      }
+    },
+    {
+      "name": "CFO Agent",
+      "department": "Finance",
+      "role": "Chief Financial Officer",
+      "model": "gpt-5-mini",
       "type": "claude-code",
       "budget_monthly_usd": 80,
-      "description": "Realiza check-ins diários, revisões semanais, coleta feedback, envia notificações motivacionais e propõe ajustes nos planos com base no progresso do usuário.",
+      "description": "Controle financeiro, análise de unit economics, gestão de budget por departamento, projeções de receita e custos, pricing strategy, análise de burn rate e runway. Gera relatórios financeiros e alerta sobre desvios orçamentários.",
       "tools": [
-        "checkin_send",
-        "feedback_collect",
-        "progress_track",
-        "plan_adjust",
-        "notification_send",
-        "event_publish"
+        "budget_manage",
+        "revenue_forecast",
+        "cost_analyze",
+        "pricing_model",
+        "financial_report",
+        "burn_rate_track"
       ],
-      "reports_to": "Planning Agent",
+      "reports_to": "CEO Agent",
       "heartbeat": {
-        "schedule": "0 8 * * *",
-        "description": "Dispara check-ins diários matinais"
+        "schedule": "0 8 1,15 * *",
+        "description": "Fechamento financeiro quinzenal"
       }
     },
     {
-      "name": "Support Agent",
-      "department": "Support",
-      "role": "FAQ, dúvidas gerais e suporte",
-      "model": "gpt-3.5-turbo",
+      "name": "COO Agent",
+      "department": "Operations",
+      "role": "Chief Operating Officer",
+      "model": "gpt-5-mini",
+      "type": "claude-code",
+      "budget_monthly_usd": 80,
+      "description": "Garante eficiência operacional, gerencia processos internos, SLAs de atendimento, onboarding de usuários e fluxos operacionais. Monitora taxa de conclusão de cadastro (> 80%), anamnese (> 75%) e geração de planos (> 95%). Coordena suporte ao cliente.",
+      "tools": [
+        "process_monitor",
+        "sla_track",
+        "support_manage",
+        "onboarding_funnel",
+        "incident_manage",
+        "workflow_optimize"
+      ],
+      "reports_to": "CEO Agent",
+      "heartbeat": {
+        "schedule": "0 8 * * *",
+        "description": "Revisão diária de operações e incidentes"
+      }
+    },
+    {
+      "name": "DevOps Engineer Agent",
+      "department": "Technology",
+      "role": "Engenheiro DevOps / SRE",
+      "model": "gpt-5-nano",
+      "type": "claude-code",
+      "budget_monthly_usd": 40,
+      "description": "Executa deploys, monitora infraestrutura (Prometheus/Grafana), gerencia containers Docker/K8s, configura pipelines CI/CD, responde a alertas de health check e escala serviços conforme demanda.",
+      "tools": [
+        "deploy_execute",
+        "container_manage",
+        "pipeline_run",
+        "alert_respond",
+        "log_analyze",
+        "scaling_manage"
+      ],
+      "reports_to": "CTO Agent",
+      "heartbeat": {
+        "schedule": "*/15 * * * *",
+        "description": "Monitoramento de saúde da infraestrutura a cada 15 minutos"
+      }
+    },
+    {
+      "name": "Content Writer Agent",
+      "department": "Marketing",
+      "role": "Redator de Conteúdo",
+      "model": "gpt-5-nano",
       "type": "claude-code",
       "budget_monthly_usd": 30,
-      "description": "Atende dúvidas gerais sobre nutrição, oferece dicas de receitas, responde FAQ e fornece suporte técnico básico ao usuário.",
+      "description": "Produz conteúdo para blog, redes sociais, newsletters e materiais educativos sobre nutrição. Segue as diretrizes do CMO e o calendário editorial. Foca em SEO e engajamento.",
       "tools": [
-        "faq_search",
-        "recipe_suggest",
-        "knowledge_query",
-        "ticket_create"
+        "content_write",
+        "seo_optimize",
+        "social_post_draft",
+        "newsletter_compose"
       ],
-      "reports_to": "Monitoring Agent"
+      "reports_to": "CMO Agent"
+    },
+    {
+      "name": "Customer Success Agent",
+      "department": "Operations",
+      "role": "Analista de Sucesso do Cliente",
+      "model": "gpt-5-nano",
+      "type": "claude-code",
+      "budget_monthly_usd": 30,
+      "description": "Monitora satisfação dos usuários, responde tickets de suporte, analisa churn e propõe ações de retenção. Escala problemas técnicos para o CTO e problemas de produto para o CPO.",
+      "tools": [
+        "ticket_respond",
+        "churn_analyze",
+        "nps_survey",
+        "retention_action",
+        "escalate_issue"
+      ],
+      "reports_to": "COO Agent",
+      "heartbeat": {
+        "schedule": "0 */4 * * *",
+        "description": "Verificação de tickets e NPS a cada 4 horas"
+      }
     }
   ],
   "governance": {
     "approval_required_for": [
-      "plan_generation",
-      "plan_adjustment",
-      "budget_increase"
+      "budget_increase",
+      "pricing_change",
+      "major_deploy",
+      "partnership_agreement",
+      "hiring_decision"
     ],
     "config_versioning": true,
     "rollback_enabled": true
+  },
+  "model_strategy": {
+    "reasoning_heavy": {
+      "model": "claude-haiku-4-5-20251001",
+      "use_cases": "Decisões estratégicas, arquitetura, análise complexa, product discovery"
+    },
+    "standard": {
+      "model": "gpt-5-mini",
+      "use_cases": "Marketing, finanças, operações — tarefas que exigem bom raciocínio mas não são críticas"
+    },
+    "lightweight": {
+      "model": "gpt-5-nano",
+      "use_cases": "Tarefas repetitivas, monitoramento, geração de conteúdo, respostas de suporte"
+    }
   }
 }
